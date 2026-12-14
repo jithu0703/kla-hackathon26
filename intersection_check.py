@@ -1,9 +1,8 @@
-import math
-
+import numpy as np
 
 def hex_intersect(cx, cy, r, min_x, min_y, max_x, max_y):
   
-  SQRT3 = math.sqrt(3.0)
+  SQRT3 = np.sqrt(3.0)
 
   x1 = min_x - cx
   y1 = min_y - cy
