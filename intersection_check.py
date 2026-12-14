@@ -1,44 +1,31 @@
 import math
-from shapely.geometry import Point, Polygon
 
-def make_hexagon(cx, cy, side):
-    start_angle = 0 
-    
-    vertices = []
-    for i in range(6):
-        angle_rad = math.radians(start_angle + 60 * i)
-        x = cx + side * math.cos(angle_rad)
-        y = cy + side * math.sin(angle_rad)
-        vertices.append((x, y))
-        
-    return Polygon(vertices)
 
-hexagon = make_hexagon(cx=10, cy=10, r=5, flat_topped=False)
+def hex_intersect(cx, cy, r, min_x, min_y, max_x, max_y):
+  
+  SQRT3 = math.sqrt(3.0)
 
-print(hexagon.covers(Point(12, 11)))  # True (inside)
-print(hexagon.covers(Point(20, 20)))  # False (outside)
+  x1 = min_x - cx
+  y1 = min_y - cy
+  x2 = max_x - cx
+  y2 = max_y - cy
 
-def is_point_on_hexagon(px, py, cx, cy, r, orientation="pointy"):
-    """
-    Checks if point (px, py) lies inside or on the border of a regular hexagon
-    defined by its center (cx, cy) and radius r (center to vertex).
-    """
-    # Distance from center using symmetry
-    dx = abs(px - cx)
-    dy = abs(py - cy)
-    
-    # Swap axes if the hexagon is flat-topped
-    dx, dy = dy, dx
-        
-    # Check bounding box and angled edge
-    half_width = r * math.sqrt(3) / 2
-    if dx > half_width or dy > r:
-        return False
-        
-    return (r - dy) * math.sqrt(3) >= dx - 1e-9
+  if x2 < -r or x1 > r:
+    return False
 
-# --- Example Usage ---
-hex_center = (10, 10)
-hex_radius = 5  # Your grid's standard hexagon size
+  half_height = r * SQRT3 * 0.5
+  if y2 < -half_height or y1 > half_height:
+    return False
 
-print(is_point_on_hexagon(12, 11, *hex_center, hex_radius))  # True
+  limit = r * SQRT3
+  min_proj1 = x1 + SQRT3 * y1
+  max_proj1 = x2 + SQRT3 * y2
+  if max_proj1 < -limit or min_proj1 > limit:
+    return False
+
+  min_proj2 = x1 - SQRT3 * y2
+  max_proj2 = x2 - SQRT3 * y1
+  if max_proj2 < -limit or min_proj2 > limit:
+    return False
+
+  return True
