@@ -9,7 +9,7 @@ from intersection_check import hex_intersect
 with open("./input/Milestone2_input.json", "r") as f:
     content = json.load(f)
 
-def hexagons_c(care_area, valid_areas, side):
+def hexagons_c(care_area, valid_areas, side, stage_error):
     x0, y0, width, height = care_area
     dx = 1.5 * side
     dy = np.sqrt(3) * side
@@ -18,10 +18,10 @@ def hexagons_c(care_area, valid_areas, side):
     rows = int(np.ceil(height / dy)) + 1
 
     hexes = []
-    for c in range(cols):
+    for c in range(cols+1):
         cx = x0 + c * dx
         y_offset = (dy / 2) if (c % 2 == 1) else 0
-        for r in range(rows):
+        for r in range(rows+1):
             cy = y0 + r * dy + y_offset
             valid = [hex_intersect(cx, cy, side, a[0], a[1], a[0]+a[2], a[1]+a[3]) for a in valid_areas]
             if any(valid):
@@ -85,7 +85,7 @@ for test in content:
     clusters = cluster_cas(care_areas, side-2*stage_error)
     op = []
     for i in clusters:
-        op.extend(list(hexagons_c(i, clusters[i], side-2*stage_error)))
+        op.extend(list(hexagons_c(i, clusters[i], side-2*stage_error, stage_error)))
     output.append(op)
     
 class NumpyEncoder(json.JSONEncoder):

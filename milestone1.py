@@ -99,7 +99,7 @@ class NumpyEncoder(json.JSONEncoder):
 
 json_str = json.dumps(output, cls=NumpyEncoder)
 
-with open('./output/output_m1.json', 'w+') as f:
+with open('./output/samp_m1.json', 'w+') as f:
     f.write(json_str)
 
 
