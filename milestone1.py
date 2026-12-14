@@ -7,51 +7,48 @@ import math
 with open("./input/Milestone1_input.json", "r") as f:
     content = json.load(f)
 
+import json
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle, RegularPolygon
 
 def hexagons_c(care_area, side):
-    # print(care_area)
-    hex = (care_area[0]+side/2, care_area[1]+np.sqrt(3)*side/2)
-    hexes = np.array([hex])
-    cols = np.ceil(care_area[2]/(1.5*side))
-    rows = np.ceil(care_area[3]/(np.sqrt(3)*side))
-    shift1 = np.array([3*side/2, -np.sqrt(3)*side/2])
-    shift2 = np.array([3*side/2, np.sqrt(3)*side/2])
-    shiftu = np.array([0, np.sqrt(3)*side])
-    for j in range(int(rows)+1):
-        f = 1
-        for i in range(1, int(cols)):
-            if f:
-                hex_1 = hexes[-1] + shift1
-                f = f-1
-            else:
-                hex_1 = hexes[-1] + shift2
-                f = f+1
-            hexes = np.vstack((hexes, hex_1))
-        hex = hex + shiftu
-        hexes = np.vstack((hexes, hex))
-    hexes = hexes[:-1]
-    return hexes
+    x0, y0, width, height = care_area
+    dx = 1.5 * side
+    dy = np.sqrt(3) * side
 
-def plot(care_areas, hexes):
-    fig = plt.figure()
+    cols = int(np.ceil(width / dx)) + 1
+    rows = int(np.ceil(height / dy)) + 1
 
-    ax = fig.add_subplot(111)
-    for i in range(len(care_areas)):
-        ax.add_patch(Rectangle((care_areas[i][0], care_areas[i][1]),
-                                care_areas[i][2], care_areas[i][3],
-                                fc=(0,0,1, 0.5), ec=(0,0,1,1)) )
+    hexes = []
+    for c in range(cols):
+        cx = x0 + c * dx
+        y_offset = (dy / 2) if (c % 2 == 1) else 0
+        for r in range(rows):
+            cy = y0 + r * dy + y_offset
+            hexes.append([cx, cy])
 
-    for i in hexes:
-        ax.add_patch(RegularPolygon((i[0], i[1]),
+    return np.array(hexes)
+
+def plot(care_areas, hexes, side):
+    fig, ax = plt.subplots()
+    
+    for ca in care_areas:
+        ax.add_patch(Rectangle((ca[0], ca[1]), ca[2], ca[3],
+                               fc=(0, 0, 1, 0.4), ec=(0, 0, 1, 1)))
+
+    for h in hexes:
+        ax.add_patch(RegularPolygon((h[0], h[1]),
                                     numVertices=6,
                                     radius=side,
                                     facecolor='green',
-                                    alpha=0.5,
+                                    alpha=0.4,
                                     edgecolor='k',
-                                    orientation=np.deg2rad(90)))
-    plt.xlim([care_areas[0][0]-10, care_areas[0][0] + care_areas[0][2]+10])
-    plt.ylim([care_areas[0][1]-10, care_areas[0][1] + care_areas[0][3]+10])
+                                    orientation=np.deg2rad(30))) # Flat-topped
+    ax.autoscale_view()
+    ax.set_aspect('equal')
     plt.show()
+
 
 output = []
 for test in content:
@@ -71,11 +68,11 @@ with open('./output/output_m1.json', 'w+') as f:
 # side = test['side']
 # care_areas = test['care_areas']
 # op =[]
-# for care_area in care_areas:
-#     op.extend(hexagons_c(care_area, side).tolist())
-# op = [[float('{:.6f}'.format(i[0])), float('{:.6f}'.format(i[1]))] for i in op]
+# # for care_area in care_areas:
+# op.extend(hexagons_c(care_areas[0], side).tolist())
+# plot([care_areas[0]], op, side)
 # output= op
 # print(op)
-# plot(care_areas, op)
+# plot(care_areas, op, side)
 
 
